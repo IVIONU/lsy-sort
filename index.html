@@ -78,10 +78,12 @@
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .album-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-      border-color: #ff375f;
+    @media (hover: hover) and (pointer: fine) {
+      .album-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+        border-color: #ff375f;
+      }
     }
     .album-card img {
       width: 100%;
@@ -131,10 +133,12 @@
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
-    .choice-card:hover {
-      border-color: #ff375f;
-      background: #242426;
-      transform: scale(1.01);
+    @media (hover: hover) and (pointer: fine) {
+      .choice-card:hover {
+        border-color: #ff375f;
+        background: #242426;
+        transform: scale(1.01);
+      }
     }
     .song-title {
       font-family: "Noto Serif KR", Georgia, serif;
@@ -243,9 +247,11 @@
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #3a3a3c; }
+    @media (hover: hover) and (pointer: fine) {
+      button:hover { background: #3a3a3c; }
+      button.primary:hover { background: #ff4d6d; }
+    }
     button.primary { background: #ff375f; }
-    button.primary:hover { background: #ff4d6d; }
     button.small { padding: 7px 12px; font-size: 0.84rem; }
   </style>
 </head>
@@ -439,6 +445,13 @@
     const resultView = document.getElementById("result-view");
     const summaryView = document.getElementById("summary-view");
 
+    function clearActiveFocus() {
+      const active = document.activeElement;
+      if (active && typeof active.blur === "function" && active !== document.body) {
+        active.blur();
+      }
+    }
+
     function loadWinners() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -454,6 +467,7 @@
     }
 
     function resetAllResults() {
+      clearActiveFocus();
       localStorage.removeItem(STORAGE_KEY);
       renderHome();
       goHome();
@@ -504,6 +518,7 @@
     }
 
     function showView(view, viewName, pushHistory = true) {
+      clearActiveFocus();
       homeView.classList.add("hidden");
       gameView.classList.add("hidden");
       resultView.classList.add("hidden");
@@ -556,6 +571,7 @@
     }
 
     function startAlbum(albumId) {
+      clearActiveFocus();
       currentAlbum = ALBUMS.find(a => a.id === albumId);
       if (!currentAlbum || currentAlbum.tracks.length === 0) return;
 
@@ -620,6 +636,7 @@
     }
 
     function pickSong(songIndex) {
+      clearActiveFocus();
       nextRoundSongs.push(currentRoundSongs[songIndex]);
       matchIndex++;
       completedMatchesCount++;
