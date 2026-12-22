@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEESEUNGYOON sort</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Pretendard:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      background: #111;
+      color: #f5f5f7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+    }
+    .container { width: 100%; max-width: 740px; }
+    h1 {
+      font-family: "Noto Serif KR", Georgia, serif;
+      text-align: center;
+      font-size: 1.75rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .subtitle { text-align: center; color: #a1a1a6; font-size: 0.95rem; margin-bottom: 20px; }
+
+    .top-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #18181a;
+      border: 1px solid #262629;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #d1d1d6;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      max-width: 360px;
+      height: 8px;
+      background: #2c2c2e;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px auto 0;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #ff375f;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 앨범 선택 그리드 */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 16px;
+    }
+    .album-card {
+      background: #1c1c1e;
+      border: 1px solid #2a2a2d;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .album-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      border-color: #ff375f;
+    }
+    .album-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #2c2c2e;
+    }
+    .album-info { padding: 12px; }
+    .album-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 5px; }
+    .album-meta { color: #a1a1a6; font-size: 0.8rem; display: flex; justify-content: space-between; gap: 6px; }
+    .done-tag { color: #ff6b86; font-weight: 700; }
+
+    /* 월드컵 진행 화면 */
+    .hidden { display: none !important; }
+    .match-header { text-align: center; margin-bottom: 20px; }
+    .round-badge {
+      display: inline-block;
+      background: #ff375f;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .match-progress { color: #a1a1a6; font-size: 0.9rem; }
+    .versus-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 560px) {
+      .versus-wrap { grid-template-columns: 1fr; }
+    }
+    .choice-card {
+      background: #1c1c1e;
+      border: 2px solid #28282b;
+      border-radius: 16px;
+      padding: 32px 20px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .choice-card:hover {
+      border-color: #ff375f;
+      background: #242426;
+      transform: scale(1.01);
+    }
+    .song-title {
+      font-family: "Noto Serif KR", Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      word-break: keep-all;
+      line-height: 1.4;
+    }
+    .song-track { color: #a1a1a6; font-size: 0.85rem; margin-top: 8px; }
+    .song-lyric {
+      font-family: "Noto Serif KR", Georgia, serif;
+      color: #d6d6dc;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-top: 14px;
+      white-space: pre-line;
+      word-break: keep-all;
+      opacity: 0.92;
+    }
+
+    /* 결과 화면 */
+    .result-box {
+      background: #1c1c1e;
+      border: 1px solid #2a2a2d;
+      border-radius: 20px;
+      padding: 32px 20px;
+      text-align: center;
+    }
+    .result-box img {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin: 16px 0;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .winner-title {
+      font-family: "Noto Serif KR", Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #ff375f;
+      margin-bottom: 6px;
+    }
+    .winner-album { color: #a1a1a6; font-size: 0.95rem; margin-bottom: 14px; }
+    .winner-lyric {
+      font-family: "Noto Serif KR", Georgia, serif;
+      color: #e5e5ea;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      white-space: pre-line;
+      max-width: 480px;
+      margin: 0 auto 20px;
+    }
+
+    /* 5개 앨범 총합 요약 화면 */
+    .summary-list { display: flex; flex-direction: column; gap: 12px; }
+    .summary-item {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: #1c1c1e;
+      border: 1px solid #2a2a2d;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .summary-item img {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #2c2c2e;
+    }
+    .summary-album { font-size: 0.82rem; color: #a1a1a6; margin-bottom: 3px; }
+    .summary-song {
+      font-family: "Noto Serif KR", Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ff6b86;
+    }
+    .summary-track {
+      color: #a1a1a6;
+      font-family: "Pretendard", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .summary-lyric {
+      font-family: "Noto Serif KR", Georgia, serif;
+      font-size: 0.88rem;
+      color: #d6d6dc;
+      line-height: 1.55;
+      margin-top: 6px;
+      white-space: pre-line;
+    }
+    .summary-empty { color: #8e8e93; font-size: 0.95rem; }
+
+    .btn-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    button {
+      font-family: "Pretendard", sans-serif;
+      background: #2c2c2e;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #3a3a3c; }
+    button.primary { background: #ff375f; }
+    button.primary:hover { background: #ff4d6d; }
+    button.small { padding: 7px 12px; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. 앨범 선택 화면 -->
+    <section id="home-view">
+      <h1>LEE SEUNG YOON</h1>
+      <p class="subtitle">💿 앨범을 선택해주세요</p>
+      <div class="top-status">
+        <span id="completion-status">완료한 앨범: 0 / 5</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="summary-btn" class="small primary" onclick="goSummary()">MY PICKS</button>
+          <button class="small" onclick="resetAllResults()">기록 초기화</button>
+        </div>
+      </div>
+      <div id="album-grid" class="album-grid"></div>
+    </section>
+
+    <!-- 2. 월드컵 진행 화면 -->
+    <section id="game-view" class="hidden">
+      <div class="match-header">
+        <div id="round-badge" class="round-badge hidden">결승전</div>
+        <h1 id="game-album-title">앨범명</h1>
+        <p id="match-progress" class="match-progress">0% 진행</p>
+        <div class="progress-wrap">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+      <div id="versus-wrap" class="versus-wrap"></div>
+      <div class="btn-row">
+        <button onclick="goHome()">← 앨범 목록으로</button>
+      </div>
+    </section>
+
+    <!-- 3. 앨범별 결과 화면 -->
+    <section id="result-view" class="hidden">
+      <div class="result-box">
+        <div class="round-badge">RESULT</div>
+        <div><img id="result-cover" src="" alt="앨범 커버" /></div>
+        <div id="winner-title" class="winner-title">곡 제목</div>
+        <div id="winner-album" class="winner-album">앨범명</div>
+        <div id="winner-lyric" class="winner-lyric"></div>
+        <div class="btn-row">
+          <button id="restart-btn" onclick="restartCurrentAlbum()">다시 하기</button>
+          <button id="home-btn" class="primary" onclick="goHome()">다른 앨범 이어서하기</button>
+          <button id="result-summary-btn" class="primary hidden" onclick="goSummary()">FINAL RESULT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 5개 앨범 총합 요약 화면 -->
+    <section id="summary-view" class="hidden">
+      <div id="summary-capture">
+        <h1>LEE SEUNG YOON</h1>
+        <p id="summary-subtitle" class="subtitle"></p>
+        <div id="summary-list" class="summary-list"></div>
+      </div>
+      <div class="btn-row">
+        <button id="save-image-btn" class="primary" onclick="saveSummaryImage()">이미지로 저장</button>
+        <button onclick="goHome()">앨범 목록으로</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "lee_seung_yoon_sort_winners_v1";
+
+    const ALBUMS = [
+      {
+        id: "album-1",
+        title: "폐허가 된다 해도",
+        cover: "./images/album1.webp",
+        tracks: [
+          { title: "도킹", lyric: "유난히 아름다운 비밀을\n감춘 머뭇거림\n네 꿈과 친구가 되고파\n노래 안에서 만나자" },
+          { title: "구름 한 점이나", lyric: "구름 한 점이나 뻐끔히\n어물전 밖으로 머릴 빼꼼히\n구름 한 점이나 연거푸 뻐끔히\n젊음은 퍽이나 빼곡히" },
+          { title: "교재를 펼쳐봐", lyric: "교재를 펼쳐봐\n피로 이름을 적어넣어\n교재를 펼쳐봐\n아픔을 전부 쑤셔 넣어" },
+          { title: "사형선고", lyric: "난 사형선고를 당했어\n몇몇 사람들 마음속에서\n예수가 아닌지라 삼 일이 지났지만" },
+          { title: "폐허가 된다 해도", lyric: "서기가 영원해도\n난 마지막 나야\n시간이 버릴 때까지 난\n너로 가득 흐를 거야" },
+          { title: "코미디여 오소서", lyric: "삶은 정말 코미디 정말 코미디\n근데 가끔 하모니 가끔 하모니\n그때 난 더 웃었지 간혹 울었지" },
+          { title: "누군가를 사랑하는 사람다운 말", lyric: "누군가를 사랑한다는 사람다운 말\n같은 건 따로 없잖아요\n나는 계속 적을 거예요\n마치 우리다운 말을" },
+          { title: "커다란 마음", lyric: "수천 년 동안 철학자들이\n정의하지 못한 사랑이란 말을\n그저 몇 장의 포장지들만\n뒤적여본 내가 뭘 알 수 있겠어" },
+          { title: "흩어진 꿈을 모아서", lyric: "조각조각 찢어진 꿈들을\n하나하나 모아서 희망이라 불러요" }
+        ]
+      },
+      {
+        id: "album-2",
+        title: "꿈의 거처",
+        cover: "./images/album2.webp",
+        tracks: [
+          { title: "영웅 수집가", lyric: "나의 진열장에 놓을 영웅이야 손대지 마\n이런 조금 바랜 흔적이 있잖아 부숴도 좋아" },
+          { title: "말로장생", lyric: "건투를 빌어\n인생을 아마 비속어지\n손을 내밀어\n말은 중지 모드야" },
+          { title: "누구누구누구", lyric: "창공을 가를 때\n(누구누군) 시궁창을 구르고\n(누군) 공성전을 치를 때\n(누구누구누군) 성공적인 삽질을 해" },
+          { title: "꿈의 거처", lyric: "난 오직 너에게로부터\n쏟아지는 햇살을 굳혀\n나침반 위에다" },
+          { title: "시적 허용", lyric: "시적 허용 속에서 부유하는\n꿈들은 고요해\n시적 허용 속에서만 살고 있는\n마음은 불안해요" },
+          { title: "1995년 여름", lyric: "그해 여름 어머니는 지나치게\n일을 많이 해서 이룬 게 거의 없었다\n슬픈 마음이 안 슬픈 마음이\n될 때까지 난 슬플 때마다 슬프다고 말했다" },
+          { title: "야생마 (feat. 이일우)", lyric: "저 들판을 봐 야생마가 있잖아\n뛰는 폼을 봐 여간 예사롭지 않아\n이리로 데려와 마음대로 뛰어놀게 해봐\n울타리 안에서" },
+          { title: "비싼 숙취", lyric: "난 만땅 취해있어\n난 행오버로 내일을 없앴네\n해나 보러 가고 싶었던 건데" },
+          { title: "웃어주었어", lyric: "어지러운 삶은 어디로 흘러가고\n있는지 대답을 해주진 않지만\n너무 조그맣던 노란 개나리가\n나를 보고 환하게 웃어주었어" },
+          { title: "기도보다 아프게", lyric: "슬픔을 이불로 덮고 잠이 들은\n작은 꿈들아, 이젠 따뜻하길" },
+          { title: "한 모금의 노래", lyric: "내게 남은 이 한 모금의 노래가\n그대의 눈물이 쉴 곳이 될 수 있다면" },
+          { title: "애칭", lyric: "어느 날 내가 무언갈 닮았다며\n너는 남 이름 따다 날 불렀었어" }
+        ]
+      },
+      {
+        id: "album-3",
+        title: "역성",
+        cover: "./images/album3.webp",
+        tracks: [
+          { title: "인투로", lyric: "어림없는 문\n어림없는 답\n어림없는 환상과 같은 삶" },
+          { title: "폭죽타임", lyric: "밤과 방과 밤 사이에 갇혀 버렸던\n햇살을 내 화살촉에다 묻혀 놓을 거야" },
+          { title: "검을 현", lyric: "각 잡은 악수들엔 뱉을래 칵 투\n네 손바닥에 놀아날 생각 없어" },
+          { title: "역성", lyric: "되찾겠어 그 모든 걸\n네가 여태 쓰고 있는\n왕관에서 부식됐던 보석들\n그거 메우려고 우리는\n그렇게도 빛났어" },
+          { title: "스테레오", lyric: "어차피 온 세상은 다 스테레오야\n모든 소릴 들을 필요는 없지만\n넌 너무 XXX잖아" },
+          { title: "까만 흔적", lyric: "너에게로 가기 위해 난 거기야\n숨죽여 기다렸어\n너와 함께 걷기 위해 난 여기야\n언제든 내게로 들렀다 가" },
+          { title: "캐논", lyric: "가장 좋은 이야길 너에게 다 줄게\n너는 나의 캐논이야" },
+          { title: "내게로 불어와", lyric: "어디에서 불어왔던 건\n어딘가로 흩어질 테니까\n지금 이 순간을 넘치게 흩날리자\n우리는 어디선가 또 만날 거야" },
+          { title: "28k LOVE!!", lyric: "이 하루를 우리는 기막히게 망쳤어\n이 하루를 우리는\n숨 막히게 망쳐 더 멋지게 망쳤어" },
+          { title: "너의 둘레", lyric: "너의 품에 무너질 거야\n터무니 없는 내 마음을 안아줘" },
+          { title: "리턴매치", lyric: "아무도 믿지 않던 구호를\n실화로 만들어 볼 테야\n영원히 잊지 않을 응원을\n실화로 만들어 볼 테야" },
+          { title: "SOLD OUT", lyric: "나는 나를 사는 걸 그냥 포기하겠어\n나는 뭐가 되든 간 마냥 존재하겠어" },
+          { title: "폭포", lyric: "허무야 나를 부숴 줘\n숭고야 나를 부숴 줘\n운명아 나를 부숴 줘\n내 분수를 이제 보여 줄게" },
+          { title: "끝을 거슬러", lyric: "널 데리러\n다시 돌아가 난 다시 돌아가\n수백 번의 끝을 거슬러" },
+          { title: "들키고 싶은 마음에게", lyric: "전시되지 않을\n거론도 되지 않을\n호명조차 되지 않을\n마음아 이 노랜 너희 거야" }
+        ]
+      },
+      {
+        id: "album-4",
+        title: "0집",
+        cover: "./images/album4.webp",
+        tracks: [
+          { title: "그림자 위로", lyric: "그림자는 너를 가리고 있지만\n그림자는 너를 가질 수 없단 걸 잊지 마" },
+          { title: "하품만 나오네", lyric: "빠라빠빠바라\n하고 멋지게 등장하고 팠는데\n빠라빠빠바라 헛발질만 해댔구나" },
+          { title: "이백서른두번째 다짐", lyric: "숨을 쉬어\n그리고 내뱉어\n그렇게\n하나씩 해보는 거야" },
+          { title: "반역가들", lyric: "이해하고 싶어\n이해받고 싶어" },
+          { title: "오늘도", lyric: "삼키다 너무 힘이 들면 토해 낼 때가 있겠죠\n그러나 토해 낸 자리는 내가 치워야 할 테죠" },
+          { title: "가끔은", lyric: "가끔은 기억조차도 안 나\n가끔은 그리운 한숨을 쉬어" },
+          { title: "천문학자는 아니지만", lyric: "오 나는 천문학자는 아니지만\n너의 눈동자에 떠 있는\n별빛들을 주머니에 넣어둘 거야" },
+          { title: "어버버버", lyric: "서투른 웅얼거림은\n사실은 단단한 씨앗이 삼켜져" },
+          { title: "들려주고 싶었던", lyric: "그댈 위한 밤이야\n붉은 꿈 속에서 홀로 피어났어\n그댈 위한 마음이야\n네게 들려주고 싶었던 말이야" },
+          { title: "푸념", lyric: "세 살은 더 먹어야 세상을 알게 되겠죠\n새싹이 돋아나듯이 새살은 돋아나겠죠" },
+          { title: "지식보다 거대한 우주에는", lyric: "지식보다 거대한 우주에는\n배워야 할 것들이 넘쳐나\n나는 내가 누구인지 누가 아닌지조차\n알지 못하는데" },
+          { title: "무얼 훔치지", lyric: "낡은 하늘에 밝은 미소를 건넬걸\n왜 내가 바라볼 때면 녹슬어 있는지" },
+          { title: "뒤척이는 너울", lyric: "" },
+          { title: "게인 주의", lyric: "우린 은하만 한 게인이야\n이건 날개 모양의 노래야" },
+          { title: "가짜 꿈", lyric: "홀린 듯이 떠들어 우리가 여기 있어\n홀린 듯이 터뜨려\n홀린 듯이 퍼부어 검은 폭풍우처럼\n홀린 듯이 떠들어 여기에 살아 있어" },
+          { title: "무명성 지구인", lyric: "이름이 있는데 없다고 해\n명성이 없으면 이름도 없는 걸까" },
+          { title: "우주 like 섬띵 투 드링크", lyric: "삶은 원일까\n아니면 구일까\n구하고 원하다 보면\n구원 속에 속한다 그래" },
+          { title: "빗 속에서", lyric: "너의 눈물을 볼 때\n난 비가 되고파\n우산이 가려 버린\n붉은 두 뺨 위로\n너의 눈물과 함께 흐르고파" },
+          { title: "정말 다행이군", lyric: "정말로 다행이군\n너와 내가 우리라서" },
+          { title: "관광지 사람들", lyric: "과거에 빚을 지고 있다고 말하지만\n과거도 우리한테 빚을 지고 있다고" },
+          { title: "새벽이 빌려 준 마음", lyric: "사람이 된 신도 결국엔 울었고\n사람들은 그제서 눈물을 닦았습니다" },
+          { title: "구겨진 하루를", lyric: "구겨진 하루를 가지고 집에 와요\n매일 밤 다려야만 잠에 들 수 있어요" },
+          { title: "뒤척이는 허울", lyric: "아마 미쳐가는 서울에\n눈감아 휘청이는 건 좀 봐주세요" },
+          { title: "없을걸", lyric: "더 이상 숨어 있진 마\n그리고 너의 삶을 피하지 마\n오 문 열고 이제는 나가자\n그리고 노래를 부르자 다 함께" },
+          { title: "날아가자", lyric: "노랫가락에 맞춰 물결이 춤추도록\n도시 한가운데 파란 호수를 만들자" },
+          { title: "새롭게 쓰고 싶어", lyric: "낡은 마음을 그대에게 주고 싶어\n남은 시간을 그대로 다 주고 싶어" },
+          { title: "허튼 소리", lyric: "아마 내가 밤이었을 때에도\n넌 언제나 동그란 아침이었어\n아마 내가 망원경이었을 때\n넌 언제나 영롱한 별자리야" },
+          { title: "굳이 진부하자면", lyric: "굳이 진부하자면\n사랑해 널" },
+          { title: "달이 참 예쁘다고", lyric: "숨고 싶을 땐 다락이 되어 줄 거야\n죽고 싶을 땐 나락이 되어 줄 거야" }
+        ]
+      },
+      {
+        id: "album-5",
+        title: "싱글 및 EP",
+        cover: "./images/album5.jpg",
+        tracks: [
+          { title: "We are (로스쿨 OST)", lyric: "한 줄기 빛이 나에게 내려\n사라지지 않아 그 빛을 따라" },
+          { title: "This is Mine (마인 OST)", lyric: "거친 폭풍우가 덮쳐와도\n해가 다 타버린다 해도\n나의 것 한계를 주지 마 나는 놓지 않아" },
+          { title: "I Am Lost (너를 닮은 사람 OST)", lyric: "" },
+          { title: "언덕나무 (그 해 우리는 OST)", lyric: "어느 언덕 나무처럼\n너의 기억은 내게\n쉬었다 가는 그늘이었고" },
+          { title: "I Remember You (멘탈코치 제갈길 OST)", lyric: "가슴 속 깊은 곳\n자리한 그대의 따뜻한 마음이 남아 있죠" },
+          { title: "When You Appeared (별들에게 물어봐 OST)", lyric: "그 시간속에\n머물렀던\n너와 난 서로의\n우주가 되어" },
+          { title: "남겨진 이야기 (보물섬 OST)", lyric: "애닳은 그리움 아련히 그대\n멀어져가도\n떠난 그 자리 그 따스함까지\n모두 기억할게요" },
+          { title: "PunKanon", lyric: "가장 좋은 이야길 너에게 다 줄게\n너는 나의 캐논이야" },
+          { title: "한 모금의 노래", lyric: "내게 남은 이 한 모금의 노래가\n그대의 눈물이 쉴 곳이 될 수 있다면" },
+          { title: "여백 한켠에", lyric: "악장은 여기에서 끝이 나요\n하지만 거기서부터 더 불타오를\n꿈같은 거 마음 같은 거" }
+        ]
+      }
+    ];
+
+    let currentAlbum = null;
+    let currentRoundSongs = [];
+    let nextRoundSongs = [];
+    let matchIndex = 0;
+    let totalMatchesCount = 0;
+    let completedMatchesCount = 0;
+
+    const homeView = document.getElementById("home-view");
+    const gameView = document.getElementById("game-view");
+    const resultView = document.getElementById("result-view");
+    const summaryView = document.getElementById("summary-view");
+
+    function loadWinners() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveWinner(albumId, winner) {
+      const winners = loadWinners();
+      winners[albumId] = winner;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(winners));
+    }
+
+    function resetAllResults() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHome();
+      goHome();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderHome() {
+      const winners = loadWinners();
+      const doneCount = ALBUMS.filter(a => winners[a.id]).length;
+
+      document.getElementById("completion-status").textContent =
+        `완료한 앨범: ${doneCount} / ${ALBUMS.length}`;
+      document.getElementById("summary-btn").textContent =
+        doneCount === ALBUMS.length ? "FINAL RESULT" : "MY PICKS";
+
+      const grid = document.getElementById("album-grid");
+      grid.innerHTML = ALBUMS.map(album => {
+        const picked = winners[album.id];
+        return `
+          <div class="album-card" onclick="startAlbum('${album.id}')">
+            <img src="${album.cover}" alt="${escapeHtml(album.title)}" />
+            <div class="album-info">
+              <div class="album-title">${escapeHtml(album.title)}</div>
+              <div class="album-meta">
+                <span>${album.tracks.length}곡</span>
+                ${picked ? `<span class="done-tag">✓ ${escapeHtml(picked.title)}</span>` : `<span>미완료</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showView(view, viewName, pushHistory = true) {
+      homeView.classList.add("hidden");
+      gameView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      summaryView.classList.add("hidden");
+      view.classList.remove("hidden");
+      window.scrollTo(0, 0);
+
+      if (pushHistory && viewName) {
+        const hash = viewName === "home" ? "" : `#${viewName}`;
+        history.pushState({ view: viewName }, "", `${location.pathname}${hash}`);
+      }
+    }
+
+    function goHome() {
+      renderHome();
+      showView(homeView, "home");
+    }
+
+    function goSummary() {
+      const winners = loadWinners();
+      const doneCount = ALBUMS.filter(a => winners[a.id]).length;
+
+      document.getElementById("summary-subtitle").textContent =
+        doneCount === ALBUMS.length
+          ? ""
+          : `현재 ${doneCount} / ${ALBUMS.length}개 앨범 완료`;
+
+      const list = document.getElementById("summary-list");
+      list.innerHTML = ALBUMS.map(album => {
+        const picked = winners[album.id];
+        return `
+          <div class="summary-item">
+            <img src="${album.cover}" alt="${escapeHtml(album.title)}" />
+            <div>
+              <div class="summary-album">${escapeHtml(album.title)}</div>
+              ${
+                picked
+                  ? `
+                    <div class="summary-song">${escapeHtml(picked.title)}${album.id !== "album-5" ? ` <span class="summary-track">· Track ${picked.trackNo}</span>` : ""}</div>
+                    ${picked.lyric ? `<div class="summary-lyric">${escapeHtml(picked.lyric)}</div>` : ""}
+                  `
+                  : `<div class="summary-empty">아직 선택하지 않은 앨범입니다.</div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      showView(summaryView, "summary");
+    }
+
+    function startAlbum(albumId) {
+      currentAlbum = ALBUMS.find(a => a.id === albumId);
+      if (!currentAlbum || currentAlbum.tracks.length === 0) return;
+
+      const songs = currentAlbum.tracks.map((item, idx) => {
+        if (typeof item === "string") {
+          return { title: item, lyric: "", trackNo: idx + 1 };
+        }
+        return { title: item.title, lyric: item.lyric || "", trackNo: idx + 1 };
+      });
+
+      if (songs.length === 1) {
+        showResult(songs[0]);
+        return;
+      }
+
+      currentRoundSongs = shuffle(songs);
+      nextRoundSongs = [];
+      matchIndex = 0;
+      totalMatchesCount = songs.length - 1;
+      completedMatchesCount = 0;
+
+      document.getElementById("game-album-title").textContent = currentAlbum.title;
+      showView(gameView, "game");
+      renderMatch();
+    }
+
+    function restartCurrentAlbum() {
+      if (currentAlbum) startAlbum(currentAlbum.id);
+    }
+
+    function renderMatch() {
+      if (matchIndex * 2 === currentRoundSongs.length - 1) {
+        nextRoundSongs.push(currentRoundSongs[currentRoundSongs.length - 1]);
+        advanceRound();
+        return;
+      }
+      if (matchIndex * 2 >= currentRoundSongs.length) {
+        advanceRound();
+        return;
+      }
+
+      const songA = currentRoundSongs[matchIndex * 2];
+      const songB = currentRoundSongs[matchIndex * 2 + 1];
+
+      const badge = document.getElementById("round-badge");
+      const isFinal = currentRoundSongs.length === 2;
+      badge.classList.toggle("hidden", !isFinal);
+      badge.textContent = "결승전";
+
+      const percent = Math.round((completedMatchesCount / totalMatchesCount) * 100);
+      document.getElementById("match-progress").textContent =
+        isFinal ? "FINAL ROUND" : `${percent}% 진행`;
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+
+      document.getElementById("versus-wrap").innerHTML = [songA, songB].map((song, i) => `
+        <div class="choice-card" onclick="pickSong(${i === 0 ? matchIndex * 2 : matchIndex * 2 + 1})">
+          <div class="song-title">${escapeHtml(song.title)}</div>
+          ${currentAlbum.id !== "album-5" ? `<div class="song-track">Track ${song.trackNo}</div>` : ""}
+          ${song.lyric ? `<div class="song-lyric">${escapeHtml(song.lyric)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function pickSong(songIndex) {
+      nextRoundSongs.push(currentRoundSongs[songIndex]);
+      matchIndex++;
+      completedMatchesCount++;
+      renderMatch();
+    }
+
+    function advanceRound() {
+      if (nextRoundSongs.length === 1) {
+        showResult(nextRoundSongs[0]);
+        return;
+      }
+      currentRoundSongs = shuffle(nextRoundSongs);
+      nextRoundSongs = [];
+      matchIndex = 0;
+      renderMatch();
+    }
+
+    function showResult(winner) {
+      saveWinner(currentAlbum.id, winner);
+      const winners = loadWinners();
+      const allDone = ALBUMS.every(a => winners[a.id]);
+
+      document.getElementById("result-cover").src = currentAlbum.cover;
+      document.getElementById("winner-title").textContent = winner.title;
+      document.getElementById("restart-btn").textContent = `[${currentAlbum.title}] 다시 하기`;
+      document.getElementById("winner-album").textContent =
+        currentAlbum.id !== "album-5"
+          ? `${currentAlbum.title} · Track ${winner.trackNo}`
+          : currentAlbum.title;
+
+      const lyricEl = document.getElementById("winner-lyric");
+      if (winner.lyric) {
+        lyricEl.textContent = winner.lyric;
+        lyricEl.classList.remove("hidden");
+      } else {
+        lyricEl.textContent = "";
+        lyricEl.classList.add("hidden");
+      }
+
+      const homeBtn = document.getElementById("home-btn");
+      const summaryBtn = document.getElementById("result-summary-btn");
+
+      homeBtn.classList.toggle("hidden", allDone);
+      summaryBtn.classList.toggle("hidden", !allDone);
+
+      showView(resultView, "result");
+    }
+
+    async function loadCoverDrawable(src, fallbackImgEl = null) {
+      if (fallbackImgEl && fallbackImgEl.complete && fallbackImgEl.naturalWidth > 0) {
+        try {
+          if (typeof createImageBitmap === "function") {
+            return await createImageBitmap(fallbackImgEl);
+          }
+          return fallbackImgEl;
+        } catch {
+          // 캔버스 오염 시 fetch/Image 경로로 폴백
+        }
+      }
+
+      try {
+        const res = await fetch(src, { cache: "no-store" });
+        if (res.ok) {
+          const blob = await res.blob();
+          if (typeof createImageBitmap === "function") {
+            return await createImageBitmap(blob);
+          }
+          return await new Promise((resolve) => {
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => {
+              URL.revokeObjectURL(url);
+              resolve(img);
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              resolve(null);
+            };
+            img.src = url;
+          });
+        }
+      } catch {
+        // 무시
+      }
+
+      return await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const paragraphs = String(text).split("\n");
+      const lines = [];
+      for (const para of paragraphs) {
+        if (!para) {
+          lines.push("");
+          continue;
+        }
+        let current = "";
+        for (const ch of para) {
+          const test = current + ch;
+          if (ctx.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = ch;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+      }
+      return lines;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === "function") {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function canvasToPngBlob(canvas) {
+      return new Promise((resolve, reject) => {
+        if (typeof canvas.toBlob === "function") {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("toBlob returned null"));
+          }, "image/png");
+        } else {
+          try {
+            const dataUrl = canvas.toDataURL("image/png");
+            const byteString = atob(dataUrl.split(",")[1]);
+            const mimeString = dataUrl.split(",")[0].split(":")[1].split(";")[0];
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+            resolve(new Blob([ab], { type: mimeString }));
+          } catch (err) {
+            reject(err);
+          }
+        }
+      });
+    }
+
+    async function saveSummaryImage() {
+      const btn = document.getElementById("save-image-btn");
+      const winners = loadWinners();
+
+      const scale = 2;
+      const width = 740;
+      const paddingX = 0;
+      const cardGap = 12;
+      const cardPadding = 12;
+      const coverSize = 76;
+      const textGap = 14;
+
+      btn.disabled = true;
+      btn.textContent = "저장 중...";
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const tempCanvas = document.createElement("canvas");
+        const tctx = tempCanvas.getContext("2d");
+        const contentWidth = width - paddingX * 2 - cardPadding * 2 - coverSize - textGap;
+        const domImgs = Array.from(document.querySelectorAll("#summary-list .summary-item img"));
+
+        const cards = [];
+        const titleHeight = 39;
+        const afterTitleGap = 28;
+        let yCursor = titleHeight + afterTitleGap;
+
+        for (let i = 0; i < ALBUMS.length; i++) {
+          const album = ALBUMS[i];
+          const picked = winners[album.id];
+          const coverImg = await loadCoverDrawable(album.cover, domImgs[i] || null);
+
+          let lyricLines = [];
+          let songTitle = "";
+          let trackLabel = "";
+
+          if (picked) {
+            songTitle = picked.title;
+            trackLabel = album.id !== "album-5" ? ` · Track ${picked.trackNo}` : "";
+            tctx.font = '500 14.08px "Noto Serif KR", Georgia, serif';
+            lyricLines = picked.lyric ? wrapCanvasLines(tctx, picked.lyric, contentWidth) : [];
+          }
+
+          const albumLineH = 13.12 + 3;
+          const songLineH = 17.92 * 1.25;
+          const lyricLineH = 14.08 * 1.55;
+          const textBlockHeight = picked
+            ? albumLineH + songLineH + (lyricLines.length ? 6 + lyricLines.length * lyricLineH : 0)
+            : albumLineH + 22;
+
+          const cardHeight = Math.max(coverSize + cardPadding * 2, textBlockHeight + cardPadding * 2);
+          cards.push({ album, picked, coverImg, songTitle, trackLabel, lyricLines, cardHeight });
+          yCursor += cardHeight + cardGap;
+        }
+
+        const totalHeight = yCursor + 12;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width * scale;
+        canvas.height = totalHeight * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(0, 0, width, totalHeight);
+
+        ctx.fillStyle = "#f5f5f7";
+        ctx.font = '700 28px "Noto Serif KR", Georgia, serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("LEE SEUNG YOON", width / 2, 0);
+
+        let y = titleHeight + afterTitleGap;
+        ctx.textAlign = "left";
+
+        for (const item of cards) {
+          const x = paddingX;
+          ctx.fillStyle = "#1c1c1e";
+          ctx.strokeStyle = "#2a2a2d";
+          ctx.lineWidth = 1;
+          drawRoundedRect(ctx, x, y, width - paddingX * 2, item.cardHeight, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          const imgX = x + cardPadding;
+          const imgY = y + (item.cardHeight - coverSize) / 2;
+          ctx.save();
+          drawRoundedRect(ctx, imgX, imgY, coverSize, coverSize, 10);
+          ctx.clip();
+          if (item.coverImg) {
+            ctx.drawImage(item.coverImg, imgX, imgY, coverSize, coverSize);
+            if (typeof item.coverImg.close === "function") item.coverImg.close();
+          } else {
+            ctx.fillStyle = "#2c2c2e";
+            ctx.fillRect(imgX, imgY, coverSize, coverSize);
+          }
+          ctx.restore();
+
+          const tx = imgX + coverSize + textGap;
+          let ty = y + cardPadding;
+
+          ctx.fillStyle = "#a1a1a6";
+          ctx.font = '400 13.12px "Pretendard", sans-serif';
+          ctx.fillText(item.album.title, tx, ty);
+          ty += 16.12;
+
+          if (item.picked) {
+            ctx.fillStyle = "#ff6b86";
+            ctx.font = '700 17.92px "Noto Serif KR", Georgia, serif';
+            ctx.fillText(item.songTitle, tx, ty);
+
+            if (item.trackLabel) {
+              const titleWidth = ctx.measureText(item.songTitle).width;
+              ctx.fillStyle = "#a1a1a6";
+              ctx.font = '500 13.12px "Pretendard", sans-serif';
+              ctx.fillText(item.trackLabel, tx + titleWidth, ty + 3);
+            }
+
+            ty += 22.4;
+
+            if (item.lyricLines.length) {
+              ctx.fillStyle = "#d6d6dc";
+              ctx.font = '500 14.08px "Noto Serif KR", Georgia, serif';
+              ty += 6;
+              for (const line of item.lyricLines) {
+                ctx.fillText(line, tx, ty);
+                ty += 14.08 * 1.55;
+              }
+            }
+          } else {
+            ctx.fillStyle = "#8e8e93";
+            ctx.font = '400 15.2px "Pretendard", sans-serif';
+            ctx.fillText("아직 선택하지 않은 앨범입니다.", tx, ty + 2);
+          }
+
+          y += item.cardHeight + cardGap;
+        }
+
+        const blob = await canvasToPngBlob(canvas);
+        const blobUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.download = "lee-seung-yoon-my-5-picks.png";
+        link.href = blobUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      } catch (err) {
+        console.error("이미지 저장 실패:", err);
+        alert("이미지 저장에 실패했어요. 브라우저에서 직접 화면 캡처를 이용해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "이미지로 저장";
+      }
+    }
+
+    history.replaceState({ view: "home" }, "", location.pathname);
+
+    window.addEventListener("popstate", (e) => {
+      const target = e.state?.view || "home";
+      if (target === "home") {
+        renderHome();
+        showView(homeView, "home", false);
+      } else if (target === "summary") {
+        goSummary();
+      } else {
+        renderHome();
+        showView(homeView, "home", false);
+      }
+    });
+
+    renderHome();
+  </script>
+</body>
+</html>
