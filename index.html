@@ -740,12 +740,12 @@
         }
         let current = "";
         for (const ch of para) {
-          const test = current + ch;
-          if (ctx.measureText(test).width > maxWidth && current) {
+          const candidate = current + ch;
+          if (current && ctx.measureText(candidate).width > maxWidth) {
             lines.push(current);
             current = ch;
           } else {
-            current = test;
+            current = candidate;
           }
         }
         if (current) lines.push(current);
@@ -796,11 +796,13 @@
       const winners = loadWinners();
 
       const scale = 2;
-      const width = 740;
-      const paddingX = 0;
+      const width = 600;
+      const paddingX = 36;
+      const paddingTop = 40;
+      const paddingBottom = 40;
       const cardGap = 12;
       const cardPadding = 12;
-      const coverSize = 76;
+      const coverSize = 68;
       const textGap = 14;
 
       btn.disabled = true;
@@ -813,13 +815,15 @@
 
         const tempCanvas = document.createElement("canvas");
         const tctx = tempCanvas.getContext("2d");
-        const contentWidth = width - paddingX * 2 - cardPadding * 2 - coverSize - textGap;
+        const cardWidth = width - paddingX * 2;
+        const contentWidth = cardWidth - cardPadding * 2 - coverSize - textGap;
         const domImgs = Array.from(document.querySelectorAll("#summary-list .summary-item img"));
 
+        const lyricFont = '500 14.08px "Noto Serif KR", Georgia, serif';
         const cards = [];
-        const titleHeight = 39;
-        const afterTitleGap = 28;
-        let yCursor = titleHeight + afterTitleGap;
+        const titleHeight = 34;
+        const afterTitleGap = 26;
+        let yCursor = paddingTop + titleHeight + afterTitleGap;
 
         for (let i = 0; i < ALBUMS.length; i++) {
           const album = ALBUMS[i];
@@ -833,7 +837,7 @@
           if (picked) {
             songTitle = picked.title;
             trackLabel = album.id !== "album-5" ? ` · Track ${picked.trackNo}` : "";
-            tctx.font = '500 14.08px "Noto Serif KR", Georgia, serif';
+            tctx.font = lyricFont;
             lyricLines = picked.lyric ? wrapCanvasLines(tctx, picked.lyric, contentWidth) : [];
           }
 
@@ -849,7 +853,7 @@
           yCursor += cardHeight + cardGap;
         }
 
-        const totalHeight = yCursor + 12;
+        const totalHeight = yCursor - cardGap + paddingBottom;
 
         const canvas = document.createElement("canvas");
         canvas.width = width * scale;
@@ -861,12 +865,12 @@
         ctx.fillRect(0, 0, width, totalHeight);
 
         ctx.fillStyle = "#f5f5f7";
-        ctx.font = '700 28px "Noto Serif KR", Georgia, serif';
+        ctx.font = '700 24px "Noto Serif KR", Georgia, serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        ctx.fillText("LEE SEUNG YOON", width / 2, 0);
+        ctx.fillText("LEE SEUNG YOON", width / 2, paddingTop);
 
-        let y = titleHeight + afterTitleGap;
+        let y = paddingTop + titleHeight + afterTitleGap;
         ctx.textAlign = "left";
 
         for (const item of cards) {
@@ -874,7 +878,7 @@
           ctx.fillStyle = "#1c1c1e";
           ctx.strokeStyle = "#2a2a2d";
           ctx.lineWidth = 1;
-          drawRoundedRect(ctx, x, y, width - paddingX * 2, item.cardHeight, 16);
+          drawRoundedRect(ctx, x, y, cardWidth, item.cardHeight, 16);
           ctx.fill();
           ctx.stroke();
 
@@ -916,7 +920,7 @@
 
             if (item.lyricLines.length) {
               ctx.fillStyle = "#d6d6dc";
-              ctx.font = '500 14.08px "Noto Serif KR", Georgia, serif';
+              ctx.font = lyricFont;
               ty += 6;
               for (const line of item.lyricLines) {
                 ctx.fillText(line, tx, ty);
